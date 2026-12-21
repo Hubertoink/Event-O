@@ -1478,7 +1478,7 @@ function event_o_get_referenced_event_data(int $postId): ?array
     }
 
     $relatedPost = get_post($relatedEventId);
-    if (!$relatedPost instanceof WP_Post || $relatedPost->post_type !== 'event_o_event' || $relatedPost->post_status !== 'publish') {
+    if (!$relatedPost instanceof WP_Post || $relatedPost->post_type !== 'event_o_event' || $relatedPost->post_status !== 'publish' || $relatedPost->post_password !== '') {
         return null;
     }
 
@@ -1538,6 +1538,26 @@ function event_o_render_referenced_event_card(int $postId, array $args = []): st
     $out .= '</div>';
 
     return $out;
+}
+
+/**
+ * Lists/programs render event content, which can contain another event block.
+ * Omit nested content collections to prevent cycles and excessive rendering.
+ * Independent sibling blocks still render, including after a failed render.
+ */
+function event_o_render_content_collection(callable $render, array $attrs): string
+{
+    static $rendering = false;
+    if ($rendering) {
+        return '';
+    }
+
+    $rendering = true;
+    try {
+        return $render($attrs);
+    } finally {
+        $rendering = false;
+    }
 }
 
 require_once EVENT_O_PLUGIN_DIR . 'includes/render/list.php';

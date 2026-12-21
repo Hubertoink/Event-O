@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Event_O
  * Description:       Clean event management (CPT + Gutenberg blocks: list/accordion + carousel).
- * Version:           1.1.2
+ * Version:           1.1.4
  * Author:            Hubertoink
  * Text Domain:       event-o
  * Domain Path:       /languages
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('EVENT_O_VERSION', '1.1.2');
+define('EVENT_O_VERSION', '1.1.4');
 define('EVENT_O_TEXT_DOMAIN', 'event-o');
 define('EVENT_O_PLUGIN_FILE', __FILE__);
 define('EVENT_O_PLUGIN_DIR', plugin_dir_path(__FILE__));

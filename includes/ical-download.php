@@ -126,7 +126,9 @@ function event_o_handle_ical_download(): void
     header('Content-Type: text/calendar; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Content-Length: ' . strlen($ical));
-    header('Cache-Control: no-cache, must-revalidate');
+    header($post->post_password !== ''
+        ? 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0'
+        : 'Cache-Control: no-cache, must-revalidate');
     header('Expires: 0');
     
     echo $ical;

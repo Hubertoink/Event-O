@@ -2,9 +2,9 @@
 Contributors: hubertoink
 Tags: events, gutenberg, blocks
 Requires at least: 6.2
-Tested up to: 6.5
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.1.2
+Stable tag: 1.1.4
 License: GPLv2 or later
 
 A clean event management plugin with Gutenberg blocks (list/accordion + carousel).
@@ -31,6 +31,19 @@ Event_O provides:
 Not in v0.1.0.
 
 == Changelog ==
+
+= 1.1.4 =
+- Support block theme headers and footers on single event pages.
+- Mark password-protected calendar downloads as private and non-storable.
+- Verify compatibility with WordPress 7.2 and PHP 8.2 through 8.6. The minimum PHP version remains 8.2.
+
+= 1.1.3 =
+- Fixed PHP 8.4/8.5 nullable-parameter deprecations in all six block renderers.
+- Preserved publication/private-event checks for scoped contributors.
+- Allowed permitted event taxonomy assignments without broad WordPress post rights.
+- Enforced contributor scope after term assignment and hid unreadable event titles.
+- Protected password-protected reference cards and prevented list/program recursion.
+- Preserved image credits, Open Graph previews, layout changes and query limits.
 
 = 1.1.2 =
 - Hardened contributor permissions and REST taxonomy validation.

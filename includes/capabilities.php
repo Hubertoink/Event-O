@@ -487,25 +487,43 @@ add_filter('manage_users_custom_column', 'event_o_render_users_event_column', 10
  */
 function event_o_restrict_contributor_event_terms(int $postId, int $userId): void
 {
-    foreach (['event_o_category', 'event_o_venue', 'event_o_organizer'] as $taxonomy) {
-        $allowed = event_o_get_user_allowed_term_slugs($userId, $taxonomy);
-        if (empty($allowed)) {
-            continue; // No restriction set → allow all
+    static $enforcing = false;
+    if ($enforcing) {
+        return;
+    }
+
+    $enforcing = true;
+    try {
+        foreach (['event_o_category', 'event_o_venue', 'event_o_organizer'] as $taxonomy) {
+            $allowed = event_o_get_user_allowed_term_slugs($userId, $taxonomy);
+            if (empty($allowed)) {
+                continue; // No restriction set → allow all
+            }
+
+            $assignedTerms = wp_get_object_terms($postId, $taxonomy, ['fields' => 'slugs']);
+            if (is_wp_error($assignedTerms)) {
+                continue;
+            }
+
+            $validTerms = array_values(array_intersect((array) $assignedTerms, $allowed));
+
+            // If exactly one term is allowed and nothing valid is assigned, auto-assign it.
+            if (empty($validTerms) && count($allowed) === 1) {
+                $validTerms = [$allowed[0]];
+            }
+
+            // Use existing IDs so numeric slugs cannot create unintended terms.
+            $validIds = [];
+            foreach ($validTerms as $slug) {
+                $term = get_term_by('slug', $slug, $taxonomy);
+                if ($term instanceof WP_Term) {
+                    $validIds[] = (int) $term->term_id;
+                }
+            }
+            wp_set_object_terms($postId, $validIds, $taxonomy);
         }
-
-        $assignedTerms = wp_get_object_terms($postId, $taxonomy, ['fields' => 'slugs']);
-        if (is_wp_error($assignedTerms)) {
-            continue;
-        }
-
-        $validTerms = array_values(array_intersect((array) $assignedTerms, $allowed));
-
-        // If exactly one term is allowed and nothing valid is assigned, auto-assign it.
-        if (empty($validTerms) && count($allowed) === 1) {
-            $validTerms = [$allowed[0]];
-        }
-
-        wp_set_object_terms($postId, $validTerms, $taxonomy);
+    } finally {
+        $enforcing = false;
     }
 }
 
@@ -523,6 +541,22 @@ function event_o_enforce_category_restriction(int $postId, \WP_Post $post, bool 
     event_o_restrict_contributor_event_terms($postId, (int) $user->ID);
 }
 add_action('save_post', 'event_o_enforce_category_restriction', 20, 3);
+
+/**
+ * Also enforce scope when terms are assigned after save_post, e.g. duplication.
+ */
+function event_o_enforce_assigned_event_terms(int $objectId, $terms, array $termTaxonomyIds, string $taxonomy): void
+{
+    if (!in_array($taxonomy, ['event_o_category', 'event_o_venue', 'event_o_organizer'], true)) {
+        return;
+    }
+
+    $post = get_post($objectId);
+    if ($post instanceof WP_Post && $post->post_type === 'event_o_event') {
+        event_o_enforce_category_restriction($objectId, $post, true);
+    }
+}
+add_action('set_object_terms', 'event_o_enforce_assigned_event_terms', 20, 4);
 
 /* ──────────────────────────────────────────────
    5. Filter taxonomy panel in Block Editor (REST API)
@@ -579,6 +613,10 @@ add_filter('rest_event_o_organizer_query', 'event_o_filter_organizer_terms', 10,
  */
 function event_o_validate_rest_event_terms($preparedPost, \WP_REST_Request $request)
 {
+    if (is_wp_error($preparedPost)) {
+        return $preparedPost;
+    }
+
     $user = wp_get_current_user();
     if (!$user || !in_array('event_o_contributor', (array) $user->roles, true)) {
         return $preparedPost;
@@ -748,6 +786,11 @@ function event_o_map_meta_cap_scoped_edit(array $caps, string $cap, int $userId,
 
     $user = get_userdata($userId);
     if (!$user || !in_array('event_o_contributor', (array) $user->roles, true)) {
+        return $caps;
+    }
+
+    // Scope sharing does not bypass publication/private-event permissions.
+    if (!in_array($post->post_status, ['draft', 'pending'], true) || in_array('do_not_allow', $caps, true)) {
         return $caps;
     }
 

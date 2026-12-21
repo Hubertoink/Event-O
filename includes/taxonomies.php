@@ -6,6 +6,14 @@ if (!defined('ABSPATH')) {
 
 function event_o_register_taxonomies(): void
 {
+    // Assign event terms without granting access to ordinary WordPress posts.
+    $capabilities = [
+        'manage_terms' => 'manage_categories',
+        'edit_terms' => 'manage_categories',
+        'delete_terms' => 'manage_categories',
+        'assign_terms' => 'edit_event_o_events',
+    ];
+
     register_taxonomy(
         'event_o_category',
         ['event_o_event'],
@@ -21,6 +29,7 @@ function event_o_register_taxonomies(): void
             'show_in_rest' => true,
             'show_admin_column' => true,
             'rewrite' => ['slug' => 'event-o-category'],
+            'capabilities' => $capabilities,
         ]
     );
 
@@ -41,6 +50,7 @@ function event_o_register_taxonomies(): void
             'show_in_rest' => true,
             'show_admin_column' => true,
             'rewrite' => ['slug' => 'event-o-venue'],
+            'capabilities' => $capabilities,
         ]
     );
 
@@ -61,6 +71,7 @@ function event_o_register_taxonomies(): void
             'show_in_rest' => true,
             'show_admin_column' => true,
             'rewrite' => ['slug' => 'event-o-organizer'],
+            'capabilities' => $capabilities,
         ]
     );
 }

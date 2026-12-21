@@ -103,6 +103,20 @@ Navigate to **Settings → Event_O** in your WordPress admin:
 
 ## Changelog
 
+### 1.1.4
+- Use block theme headers and footers on single event pages while retaining classic theme support.
+- Prevent storage of password-authorized iCal downloads by compliant caches.
+- Validate WordPress 7.2 on PHP 8.2 through 8.6. The minimum remains PHP 8.2. Use a [supported PHP release](https://www.php.net/supported-versions.php) with current security patches.
+
+### 1.1.3
+- Fixed PHP 8.4/8.5 nullable-parameter warnings in all six block renderers.
+- Preserved normal permissions for published/private events when granting scoped editing.
+- Fixed permitted taxonomy assignment for contributors without granting normal WordPress post rights.
+- Enforced taxonomy restrictions after assignments and hid unreadable event titles.
+- Protected password-protected reference cards and prevented recursive list/program rendering.
+- Preserved image copyright credits, Open Graph previews, layouts and public query limits.
+- Validated with WordPress 7.1.4 and PHP 8.4.27 / 8.5.12; see [security review](SECURITY-REVIEW.md) and [integration tests](tests/README.md).
+
 ### 0.8.0
 - Show price in Event List sidebar (when set)
 - Show price in Event Grid cards (when set)

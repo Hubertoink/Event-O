@@ -4,7 +4,12 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-function event_o_render_event_program_block(array $attrs, string $content = '', WP_Block $block = null): string
+function event_o_render_event_program_block(array $attrs, string $content = '', ?WP_Block $block = null): string
+{
+    return event_o_render_content_collection('event_o_render_event_program_html', $attrs);
+}
+
+function event_o_render_event_program_html(array $attrs): string
 {
     event_o_ensure_frontend_assets();
 

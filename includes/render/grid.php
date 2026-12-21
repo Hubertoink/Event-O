@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-function event_o_render_event_grid_block(array $attrs, string $content = '', WP_Block $block = null): string
+function event_o_render_event_grid_block(array $attrs, string $content = '', ?WP_Block $block = null): string
 {
     event_o_ensure_frontend_assets();
 

@@ -320,6 +320,9 @@ function event_o_render_event_details_metabox(WP_Post $post): void
         }
 
         $optionId = (int) $relatedEventOption->ID;
+        if (!current_user_can('read_post', $optionId)) {
+            continue;
+        }
         $optionDateSlots = event_o_get_all_date_slots($optionId);
         $optionDateLabel = !empty($optionDateSlots) ? $optionDateSlots[0]['formatted'] : '';
         $optionTitle = get_the_title($optionId);
